@@ -117,6 +117,8 @@ public class RetryLaterFilterTest extends ATest {
      */
     @Test
     public void testDebugStackTraceEnabledAddsTheChainToTheBody() throws IOException {
+        //CHECKSTYLE:OFF - the switch under test: this cell asserts that the 503 body carries the chain only
+        //when the operator enabled it, and the finally restores false.
         Throwables.setDebugStackTraceEnabled(true);
         try {
             final String body = assertRetryLaterStatus(newUri("/refusal"));
@@ -125,6 +127,7 @@ public class RetryLaterFilterTest extends ATest {
         } finally {
             Throwables.setDebugStackTraceEnabled(false);
         }
+        //CHECKSTYLE:ON
     }
 
     private String assertRetryLaterStatus(final String uri) throws IOException {
