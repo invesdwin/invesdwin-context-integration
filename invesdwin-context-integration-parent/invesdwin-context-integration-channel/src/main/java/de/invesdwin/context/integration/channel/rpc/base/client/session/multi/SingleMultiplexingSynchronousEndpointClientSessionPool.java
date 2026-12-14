@@ -8,6 +8,7 @@ import javax.annotation.concurrent.ThreadSafe;
 import de.invesdwin.context.integration.channel.rpc.base.client.session.ISynchronousEndpointClientSession;
 import de.invesdwin.context.integration.channel.rpc.base.endpoint.session.ISynchronousEndpointSession;
 import de.invesdwin.context.integration.channel.rpc.base.endpoint.session.ISynchronousEndpointSessionFactory;
+import de.invesdwin.context.log.Log;
 import de.invesdwin.util.concurrent.WrappedScheduledExecutorService;
 import de.invesdwin.util.concurrent.pool.ICloseableObjectPool;
 import de.invesdwin.util.concurrent.pool.IObjectPool;
@@ -24,6 +25,8 @@ public class SingleMultiplexingSynchronousEndpointClientSessionPool
         implements ICloseableObjectPool<ISynchronousEndpointClientSession> {
 
     private static final IObjectPool<WrappedScheduledExecutorService> SCHEDULED_EXECUTOR_POOL = ATimeoutObjectPool.SCHEDULED_EXECUTOR_POOL;
+
+    private static final Log LOG = new Log(SingleMultiplexingSynchronousEndpointClientSessionPool.class);
 
     private final ISynchronousEndpointSessionFactory endpointSessionFactory;
     private volatile boolean closed;
@@ -134,6 +137,17 @@ public class SingleMultiplexingSynchronousEndpointClientSessionPool
     private final class CheckHeartbeatRunnable implements Runnable {
         @Override
         public void run() {
+            try {
+                checkSingleSessionHeartbeat();
+            } catch (final Throwable t) {
+                //Fixed-rate task: a repeating task that throws is cancelled for good, and this one is the only thing
+                //that retires a dead session - so a failing clear() would leave the pool holding a broken session
+                //forever, with no log line and no future reader.
+                LOG.error("Heartbeat check of the single multiplexed session failed; the schedule continues", t);
+            }
+        }
+
+        private void checkSingleSessionHeartbeat() {
             final MultiplexingSynchronousEndpointClientSession singleSessionCopy = singleSession;
             if (singleSessionCopy != null && singleSessionCopy.isHeartbeatTimeout()) {
                 clear();

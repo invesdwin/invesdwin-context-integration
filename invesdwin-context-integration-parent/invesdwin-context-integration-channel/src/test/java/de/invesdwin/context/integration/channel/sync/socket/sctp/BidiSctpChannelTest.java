@@ -5,6 +5,7 @@ import java.net.SocketAddress;
 
 import javax.annotation.concurrent.NotThreadSafe;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import de.invesdwin.context.integration.channel.AChannelTest;
@@ -18,6 +19,11 @@ import de.invesdwin.util.streams.buffer.bytes.IByteBufferProvider;
 
 @NotThreadSafe
 public class BidiSctpChannelTest extends AChannelTest {
+
+    @BeforeEach
+    public void assumeSctpSupported() {
+        SctpChannelAvailability.assumeSctpAvailable();
+    }
 
     @Test
     public void testBidiNioSocketPerformance() throws InterruptedException {

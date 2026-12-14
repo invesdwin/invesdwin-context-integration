@@ -10,6 +10,7 @@ import de.invesdwin.context.integration.channel.sync.socket.domain.UnixDomainSoc
 import de.invesdwin.context.integration.channel.sync.socket.domain.unsafe.BidiNativeUnixDomainSocketChannelTest;
 import de.invesdwin.context.integration.channel.sync.socket.domain.unsafe.NativeUnixDomainSocketChannelTest;
 import de.invesdwin.context.integration.channel.sync.socket.sctp.BidiSctpChannelTest;
+import de.invesdwin.context.integration.channel.sync.socket.sctp.SctpChannelAvailabilityTest;
 import de.invesdwin.context.integration.channel.sync.socket.sctp.SctpChannelTest;
 import de.invesdwin.context.integration.channel.sync.socket.sctp.unsafe.BidiNativeSctpChannelTest;
 import de.invesdwin.context.integration.channel.sync.socket.sctp.unsafe.NativeSctpChannelTest;
@@ -54,7 +55,7 @@ import de.invesdwin.context.integration.channel.sync.socket.udp.unsafe.NativeDat
         StreamEncryptionNativeSocketChannelTest.class, StreamVerifiedEncryptionNativeSocketChannelTest.class,
         UnixDomainSocketChannelTest.class, BidiUnixDomainSocketChannelTest.class,
         NativeUnixDomainSocketChannelTest.class, BidiNativeUnixDomainSocketChannelTest.class, SctpChannelTest.class,
-        BidiSctpChannelTest.class, NativeSctpChannelTest.class, BidiNativeSctpChannelTest.class })
+        BidiSctpChannelTest.class, NativeSctpChannelTest.class, BidiNativeSctpChannelTest.class, SctpChannelAvailabilityTest.class })
 @Immutable
 public class SocketChannelTestSuite {
 
