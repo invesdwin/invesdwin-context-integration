@@ -13,6 +13,7 @@ import de.invesdwin.context.integration.channel.rpc.base.client.session.unexpect
 import de.invesdwin.context.integration.channel.rpc.base.endpoint.session.ISynchronousEndpointSession;
 import de.invesdwin.context.integration.channel.rpc.base.endpoint.session.ISynchronousEndpointSessionFactory;
 import de.invesdwin.context.integration.channel.rpc.base.server.ASynchronousEndpointServer;
+import de.invesdwin.context.log.Log;
 import de.invesdwin.util.collections.factory.ILockCollectionFactory;
 import de.invesdwin.util.collections.fast.IFastIterableList;
 import de.invesdwin.util.concurrent.WrappedScheduledExecutorService;
@@ -37,6 +38,8 @@ public class MultipleMultiplexingSynchronousEndpointClientSessionPool
     public static final int DEFAULT_CREATE_SESSION_REQUEST_THRESHOLD = ASynchronousEndpointServer.DEFAULT_CREATE_IO_THREAD_SESSION_THRESHOLD;
 
     private static final IObjectPool<WrappedScheduledExecutorService> SCHEDULED_EXECUTOR_POOL = ATimeoutObjectPool.SCHEDULED_EXECUTOR_POOL;
+
+    private static final Log LOG = new Log(MultipleMultiplexingSynchronousEndpointClientSessionPool.class);
 
     private final ISynchronousEndpointSessionFactory endpointSessionFactory;
     private final int maxSessionsCount;
@@ -220,14 +223,27 @@ public class MultipleMultiplexingSynchronousEndpointClientSessionPool
             final Session[] sessionsArray = sessions.asArray(Session.EMPTY_ARRAY);
             for (int i = 0; i < sessionsArray.length; i++) {
                 final Session session = sessionsArray[i];
-                if (session.isHeartbeatTimeout()) {
-                    synchronized (this) {
-                        if (sessions.size() == 1) {
-                            clear();
-                        } else {
-                            sessions.remove(session);
-                            session.close();
-                        }
+                try {
+                    checkSessionHeartbeat(session);
+                } catch (final Throwable t) {
+                    //Each session is contained on its own: this is a fixed-rate task, and a repeating task that throws
+                    //is cancelled for good (the house wrapper rethrows whatever the handler returns), so one session
+                    //whose close() failed would leave every later session un-checked and the pool unpruned - silently,
+                    //because nobody reads the future.
+                    LOG.error("Heartbeat check of one multiplexed session failed; the sweep continues with the"
+                            + " remaining sessions", t);
+                }
+            }
+        }
+
+        private void checkSessionHeartbeat(final Session session) {
+            if (session.isHeartbeatTimeout()) {
+                synchronized (this) {
+                    if (sessions.size() == 1) {
+                        clear();
+                    } else {
+                        sessions.remove(session);
+                        session.close();
                     }
                 }
             }
