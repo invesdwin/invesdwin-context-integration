@@ -5,6 +5,7 @@ import java.net.SocketAddress;
 
 import javax.annotation.concurrent.NotThreadSafe;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import de.invesdwin.context.integration.channel.AChannelTest;
@@ -13,12 +14,18 @@ import de.invesdwin.context.integration.channel.LatencyChannelTest.LatencyClient
 import de.invesdwin.context.integration.channel.LatencyChannelTest.LatencyServerTask;
 import de.invesdwin.context.integration.channel.sync.ISynchronousReader;
 import de.invesdwin.context.integration.channel.sync.ISynchronousWriter;
+import de.invesdwin.context.integration.channel.sync.socket.sctp.SctpChannelAvailability;
 import de.invesdwin.context.integration.channel.sync.socket.sctp.SctpSynchronousChannel;
 import de.invesdwin.context.integration.network.NetworkUtil;
 import de.invesdwin.util.streams.buffer.bytes.IByteBufferProvider;
 
 @NotThreadSafe
 public class BidiNativeSctpChannelTest extends AChannelTest {
+
+    @BeforeEach
+    public void assumeSctpSupported() {
+        SctpChannelAvailability.assumeSctpAvailable();
+    }
 
     @Test
     public void testBidiNioSocketPerformance() throws InterruptedException {
