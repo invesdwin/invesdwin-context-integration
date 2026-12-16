@@ -97,15 +97,6 @@ public abstract class AKeyExchangeHandshakeProvider implements IHandshakeProvide
      * 
      * Can use DisabledSynchronousChannelFactory here if the algorithm authenticates itself (which is the default here).
      */
-    /**
-     * Encryption here prevents unauthorized clients from connecting that do not know the pre shared pepper and
-     * password. We use the static password to authenticate the handshake, then use ephemeral-ephemeral ecdh to create a
-     * session key for forward security. See "7.7. Payload security properties" in
-     * http://www.noiseprotocol.org/noise.html for more alternatives.
-     * 
-     * To achieve forward security and non-repudiation even if the pre shared pepper and password are compromised, use
-     * SignedKeyAgreementHandshake instead.
-     */
     public ISynchronousChannelFactory<IByteBufferProvider, IByteBufferProvider> newAuthenticatedHandshakeChannelFactory() {
         return VerifiedEncryptionChannelFactory.fromPassword("authenticated-handshake-" + getSessionIdentifier());
     }
