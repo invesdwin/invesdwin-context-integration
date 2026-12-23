@@ -171,7 +171,8 @@ public class JPPFProcessingThreadsCounter {
         final List<String> sortedUUIDs = new ArrayList<>(infos.keySet());
         Collections.sort(sortedUUIDs);
         final Map<String, String> sortedInfos = ILockCollectionFactory.getInstance(false).newLinkedMap();
-        for (final String uuid : sortedUUIDs) {
+        for (int elementIndex = 0; elementIndex < sortedUUIDs.size(); elementIndex++) {
+            final String uuid = sortedUUIDs.get(elementIndex);
             sortedInfos.put(uuid, infos.get(uuid));
         }
         return sortedInfos;
