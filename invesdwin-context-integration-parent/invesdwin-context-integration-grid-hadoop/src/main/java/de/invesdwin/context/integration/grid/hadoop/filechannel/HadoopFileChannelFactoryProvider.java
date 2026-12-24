@@ -72,7 +72,8 @@ public class HadoopFileChannelFactoryProvider implements IFileChannelFactoryProv
 
         final Map<String, IFileChannelFactory> uniqueFactories = ILockCollectionFactory.getInstance(false)
                 .newLinkedMap();
-        for (final IFileChannelFactory factory : factories) {
+        for (int elementIndex = 0; elementIndex < factories.size(); elementIndex++) {
+            final IFileChannelFactory factory = factories.get(elementIndex);
             uniqueFactories.putIfAbsent(factory.getScheme(), factory);
         }
         return Collections.unmodifiableCollection(uniqueFactories.values());
